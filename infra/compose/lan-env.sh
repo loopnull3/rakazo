@@ -2,7 +2,7 @@
 # Writes .env for the source Compose stack when phones on the same Wi-Fi use it and a local
 # model server answers. Secrets already in .env are kept; run it again to switch servers.
 #
-#   bash infra/compose/lan-env.sh pc                      # llama-server on this computer, port 8080
+#   bash infra/compose/lan-env.sh pc [<IP> [<key>]]       # llama-server here or on <IP>, port 8080
 #   bash infra/compose/lan-env.sh phone <phone IP> <key>  # BigMoeOnEdge on a phone, port 8765
 #
 # MODEL_NAME (default qwen3.6-uncensored) is the name the apps show; keep "qwen3.6" in it so the
@@ -18,7 +18,7 @@ usage() {
 
 mode=${1:-}
 case "$mode" in
-  pc) [ $# -eq 1 ] || usage ;;
+  pc) [ $# -le 3 ] || usage ;;
   phone) [ $# -eq 3 ] || usage ;;
   *) usage ;;
 esac
@@ -76,8 +76,9 @@ put BETTER_AUTH_URL "http://$pc_ip:5173"
 put API_URL "http://$pc_ip:5173"
 
 if [ "$mode" = pc ]; then
-  put RAKAZO_LOCAL_MODELS_URL "http://$pc_ip:8080/v1"
-  put RAKAZO_LOCAL_MODELS_API_KEY ""
+  put RAKAZO_LOCAL_MODELS_URL "http://${2:-$pc_ip}:8080/v1"
+  # The key llama-server was started with (--api-key), if any.
+  put RAKAZO_LOCAL_MODELS_API_KEY "${3:-}"
   put RAKAZO_LOCAL_CONTEXT_WINDOW 131072
   put MODEL_STREAM_IDLE_TIMEOUT_MS ""
 else

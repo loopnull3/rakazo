@@ -165,6 +165,7 @@ an unset `RAKAZO_LOCAL_MAX_TOKENS` and any secrets still missing. Run it again t
 
 ```sh
 bash infra/compose/lan-env.sh pc                                  # llama-server on this computer
+bash infra/compose/lan-env.sh pc 192.168.1.20                     # llama-server on another computer
 bash infra/compose/lan-env.sh phone 192.168.1.30 key-shown-on-the-phone
 ```
 
