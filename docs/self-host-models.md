@@ -139,6 +139,23 @@ Lower `--n-cpu-moe` until the GPU's memory is nearly full; each step moves one m
 experts onto the GPU. Only a quarter of the layers use full attention, so a long context costs
 little memory.
 
+A server that streams a mixture-of-experts model's experts from storage, such as BigMoeOnEdge, runs
+the same model on a phone. Turn on **Serve on the network** in its settings, set its context to at
+least `RAKAZO_LOCAL_CONTEXT_WINDOW`, and use the address and key it shows:
+
+```env
+RAKAZO_LOCAL_MODELS=Qwen3.6-35B-A3B-UD-Q4_K_M
+RAKAZO_LOCAL_MODELS_URL=http://192.168.1.30:8765/v1
+RAKAZO_LOCAL_MODELS_API_KEY=key-shown-on-the-phone
+RAKAZO_LOCAL_CONTEXT_WINDOW=32768
+MODEL_STREAM_IDLE_TIMEOUT_MS=900000
+```
+
+A phone can take several minutes to read a bot's first prompt, and Rakazo ends a model stream that
+sends no data for three minutes (keep-alive comments do not count), so raise
+[`MODEL_STREAM_IDLE_TIMEOUT_MS`](./self-host-configuration.md#core-settings) for a server this slow.
+It applies to every model of the deployment. Later turns reuse what the server has already read.
+
 `RAKAZO_LOCAL_MAX_TOKENS` is the output limit sent with every request to a local model, unless the
 connection sets its own max-tokens value. Unset, it is 4,096, or 32,768 for a model that thinks,
 because the reasoning counts against the same limit as the answer. It never exceeds a quarter of
