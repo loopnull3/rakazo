@@ -158,6 +158,16 @@ comments do not count), so raise
 [`MODEL_STREAM_IDLE_TIMEOUT_MS`](./self-host-configuration.md#core-settings) for a server this slow.
 It applies to every model of the deployment. Later turns reuse what the server has already read.
 
+For a source-built Compose stack that phones on the same Wi-Fi use, `infra/compose/lan-env.sh`
+writes either setup above into `.env`, with the
+[LAN addresses](./self-host-clients.md#connecting-a-phone-on-the-same-network), the default model,
+an unset `RAKAZO_LOCAL_MAX_TOKENS` and any secrets still missing. Run it again to switch servers:
+
+```sh
+bash infra/compose/lan-env.sh pc                                  # llama-server on this computer
+bash infra/compose/lan-env.sh phone 192.168.1.30 key-shown-on-the-phone
+```
+
 `RAKAZO_LOCAL_MAX_TOKENS` is the output limit sent with every request to a local model, unless the
 connection sets its own max-tokens value. Unset, it is 4,096, or 32,768 for a model that thinks,
 because the reasoning counts against the same limit as the answer. It never exceeds a quarter of
