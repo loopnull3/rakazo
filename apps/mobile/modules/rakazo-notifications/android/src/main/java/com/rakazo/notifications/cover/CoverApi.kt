@@ -159,12 +159,49 @@ internal class CoverApi(private val session: CoverSession) {
   }
 }
 
-internal data class CoverEvent(val type: String, val runId: String?, val seq: Int)
+internal data class CoverEvent(
+  val type: String,
+  val runId: String?,
+  val seq: Int,
+  val payload: JSONObject = JSONObject(),
+)
 
 internal fun parseCoverEvent(data: String): CoverEvent? {
   val event = runCatching { JSONObject(data).optJSONObject("json") }.getOrNull() ?: return null
   val type = event.optString("type").takeIf(String::isNotBlank) ?: return null
-  return CoverEvent(type, event.optString("runId").takeIf(String::isNotBlank), event.optInt("seq", -1))
+  return CoverEvent(
+    type,
+    event.optString("runId").takeIf(String::isNotBlank),
+    event.optInt("seq", -1),
+    event.optJSONObject("payload") ?: JSONObject(),
+  )
+}
+
+/** The reply a run is writing, as far as it has streamed. */
+internal data class CoverDraft(val runId: String, val text: String)
+
+/**
+ * Adds one event to the reply being written, the way the app's chat builds its live message:
+ * streamed text arrives as a first `text` and then `delta`s, and `reset` drops what will not be
+ * in the reply. Tool and status lines are not the reply.
+ */
+internal fun CoverDraft?.next(event: CoverEvent): CoverDraft? {
+  if (event.type == "run.started") return null
+  // A message of the run now holds what it wrote so far; what streams next is new.
+  if (event.type == "thread.message.created" && event.runId == this?.runId) return null
+  val runId = event.runId
+  if (event.type != "thread.progress" || runId == null) return this
+  val payload = event.payload
+  var text = if (this?.runId == runId) this.text else ""
+  if (payload.optBoolean("reset")) text = ""
+  if (payload.optBoolean("streaming") && !payload.optBoolean("activity")) {
+    text = when {
+      payload.has("delta") -> text + payload.optString("delta")
+      payload.has("text") -> payload.optString("text")
+      else -> text
+    }
+  }
+  return CoverDraft(runId, text)
 }
 
 /** Hands each event's `data` to [handle] until it answers false. A frame over 1 MiB is skipped. */

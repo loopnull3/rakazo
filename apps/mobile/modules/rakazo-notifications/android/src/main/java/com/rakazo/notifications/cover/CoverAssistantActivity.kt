@@ -57,10 +57,13 @@ class CoverAssistantActivity : Activity(), CoverSpeech.Listener {
   private var speech: CoverSpeech? = null
   /** The face smiles until then, after a reply or a tap. */
   private var happyUntil = 0L
+  /** The reply the bot is writing, shown until the chat is read again. */
+  private var draft: CoverDraft? = null
 
   private lateinit var botView: TextView
   private lateinit var faceView: CoverFaceView
   private lateinit var textView: TextView
+  private lateinit var scrollView: ScrollView
   private lateinit var heardView: TextView
   private lateinit var approvalRow: LinearLayout
   private lateinit var micButton: ImageButton
@@ -159,9 +162,10 @@ class CoverAssistantActivity : Activity(), CoverSpeech.Listener {
     }
   }
 
-  private fun apply(next: CoverThread) {
+  private fun apply(next: CoverThread, writing: CoverDraft? = null) {
     if (thread != null && next.reply != null && next.reply != state.reply) smile(HAPPY_MS)
     thread = next
+    draft = writing
     notice = null
     state = state.withThread(next)
     state.save(this)
@@ -290,7 +294,8 @@ class CoverAssistantActivity : Activity(), CoverSpeech.Listener {
 
   /**
    * Follows the chat's events and re-reads it after each change, until the run finishes or
-   * waits for the person. Events that arrive during a read are covered by that read.
+   * waits for the person. Events that arrive during a read are covered by that read. Meanwhile
+   * the reply shows as the bot writes it.
    */
   private fun follow() {
     val client = api ?: return
@@ -301,19 +306,32 @@ class CoverAssistantActivity : Activity(), CoverSpeech.Listener {
     following = follower.submit {
       var cursor = start
       var failures = 0
+      var writing: CoverDraft? = null
       val until = System.currentTimeMillis() + FOLLOW_LIMIT_MS
       while (!destroyed && !Thread.currentThread().isInterrupted && System.currentTimeMillis() < until) {
         try {
           var changed = false
           cursor = client.follow(botId, cursor, STREAM_WAIT_MS) { event ->
             changed = event.type in CHANGES
+            val written = writing.next(event)
+            // A change re-reads the chat below, which shows the draft along with it.
+            if (!changed && written != writing) {
+              ui {
+                if (state.botId == botId) {
+                  draft = written
+                  render()
+                }
+              }
+            }
+            writing = written
             changed
           }
           failures = 0
           if (!changed) continue
           val next = client.thread(botId, me)
           cursor = maxOf(cursor, next.cursor)
-          ui { if (state.botId == botId) apply(next) }
+          val shown = writing
+          ui { if (state.botId == botId) apply(next, shown) }
           if (!next.working) break
         } catch (blocked: CoverBlocked) {
           break
@@ -355,6 +373,7 @@ class CoverAssistantActivity : Activity(), CoverSpeech.Listener {
 
   private fun render() {
     val approval = thread?.approval ?: state.approval
+    val writing = draft?.text?.takeIf { state.working && it.isNotBlank() }
     botView.text = state.botName.ifBlank { getString(R.string.rakazo_cover_title) } +
       if (bots.size > 1) "  ›" else ""
     faceView.mood = mood(approval)
@@ -369,8 +388,11 @@ class CoverAssistantActivity : Activity(), CoverSpeech.Listener {
       approval != null -> listOfNotNull(approval.title, approval.detail).joinToString("\n\n")
       state.needsPhone -> getString(R.string.rakazo_cover_open_phone)
       thread?.question != null -> thread?.question?.text
+      writing != null -> readable(writing)
       else -> state.reply.ifBlank { getString(R.string.rakazo_cover_tap_to_speak) }
     }
+    // The newest words of a reply being written stay in view.
+    if (writing != null) scrollView.post { scrollView.scrollTo(0, textView.height) }
     heardView.text = heard
     heardView.visibility = if (heard.isBlank()) View.GONE else View.VISIBLE
     approvalRow.visibility = if (approval != null) View.VISIBLE else View.GONE
@@ -404,6 +426,7 @@ class CoverAssistantActivity : Activity(), CoverSpeech.Listener {
       setLineSpacing(0f, 1.15f)
     }
     val scroll = ScrollView(this).apply { addView(textView) }
+    scrollView = scroll
     heardView = TextView(this).apply {
       setTextColor(MUTED_COLOR)
       textSize = 14f

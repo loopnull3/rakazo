@@ -78,7 +78,8 @@ class CoverThreadTest {
     val seen = mutableListOf<String>()
     forEachSseData(ByteArrayInputStream(stream.toByteArray()), { true }) { seen += it; true }
     assertEquals(listOf("{\"json\":{\"type\":\"run.completed\",\n\"seq\":3}}", "last"), seen)
-    assertEquals(CoverEvent("run.completed", null, 3), parseCoverEvent(seen.first()))
+    val event = parseCoverEvent(seen.first())!!
+    assertEquals(listOf("run.completed", null, 3), listOf(event.type, event.runId, event.seq))
   }
 
   @Test
@@ -88,5 +89,29 @@ class CoverThreadTest {
     val seen = mutableListOf<String>()
     forEachSseData(ByteArrayInputStream(stream.toByteArray()), { true }) { seen += it; false }
     assertEquals(listOf("one"), seen)
+  }
+
+  private fun progress(runId: String, payload: String) =
+    parseCoverEvent("""{"json":{"type":"thread.progress","runId":"$runId","seq":1,"payload":$payload}}""")!!
+
+  @Test
+  fun `builds the reply a bot is writing from its streamed text`() {
+    val draft = listOf(
+      progress("run-1", """{"text":"Hel","streaming":true}"""),
+      progress("run-1", """{"delta":"lo","streaming":true}"""),
+      progress("run-1", """{"text":"Searching the web","activity":true}"""),
+      progress("run-1", """{"delta":" there","streaming":true}"""),
+    ).fold(null as CoverDraft?) { draft, event -> draft.next(event) }
+    assertEquals(CoverDraft("run-1", "Hello there"), draft)
+  }
+
+  @Test
+  fun `starts the draft over after a reset, a new run or a new message`() {
+    val written = CoverDraft("run-1", "Draft")
+    assertEquals("", written.next(progress("run-1", """{"reset":true}"""))?.text)
+    assertEquals(CoverDraft("run-2", "New"), written.next(progress("run-2", """{"text":"New","streaming":true}""")))
+    assertNull(written.next(parseCoverEvent("""{"json":{"type":"run.started","runId":"run-3"}}""")!!))
+    assertNull(written.next(parseCoverEvent("""{"json":{"type":"thread.message.created","runId":"run-1"}}""")!!))
+    assertEquals(written, written.next(parseCoverEvent("""{"json":{"type":"thread.message.updated","runId":"run-1"}}""")!!))
   }
 }
