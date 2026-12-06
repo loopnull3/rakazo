@@ -16,4 +16,23 @@
   <string name="rakazo_attention_failed">%1$s hit a problem</string>
   <string name="rakazo_attention_takeover">%1$s needs you on screen</string>
   <string name="rakazo_attention_input">%1$s needs your input</string>
+  <string name="rakazo_cover_title">Rakazo</string>
+  <string name="rakazo_cover_widget_description">Talk to a bot and answer its approvals from the cover screen.</string>
+  <string name="rakazo_cover_tap_to_speak">Tap the microphone and speak.</string>
+  <string name="rakazo_cover_speak">Speak</string>
+  <string name="rakazo_cover_stop">Stop listening</string>
+  <string name="rakazo_cover_next_bot">Switch bot</string>
+  <string name="rakazo_cover_listening">Listening…</string>
+  <string name="rakazo_cover_working">Working…</string>
+  <string name="rakazo_cover_allow">Allow</string>
+  <string name="rakazo_cover_deny">Deny</string>
+  <string name="rakazo_cover_unlock">Unlock the phone to allow this.</string>
+  <string name="rakazo_cover_open_phone">Open the phone to answer this in the app.</string>
+  <string name="rakazo_cover_sign_in">Sign in to Rakazo on this phone first.</string>
+  <string name="rakazo_cover_consent">Open the app once to let AI use this chat.</string>
+  <string name="rakazo_cover_no_bots">Create a bot in the app first.</string>
+  <string name="rakazo_cover_mic_denied">Allow Rakazo to use the microphone.</string>
+  <string name="rakazo_cover_no_speech">This phone has no speech recognition.</string>
+  <string name="rakazo_cover_didnt_catch">Didn’t catch that. Try again.</string>
+  <string name="rakazo_cover_failed">Couldn’t reach your server.</string>
 </resources>

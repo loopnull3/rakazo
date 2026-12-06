@@ -58,6 +58,22 @@ They are unavailable with the App Store build connected to a self-hosted server;
 On Android, **Notifications** in Settings also lets you choose which kinds you get, including a live
 working status while a bot runs.
 
+## Cover screen
+
+On a Galaxy Z Flip with a Flex Window, add the **Rakazo** widget in **Settings → Cover screen →
+Widgets**. It shows the latest reply from the bot you talked to last.
+
+- Tap the microphone and speak. The phone turns your words into text and sends them to the bot,
+  and its reply appears on the cover screen. The first time, the phone may download its offline
+  speech pack for your language.
+- Tap the bot's name to switch to another bot.
+- When the bot asks for an [approval](./approvals.md), **Allow** and **Deny** appear. Allow asks
+  you to unlock the phone first. Requests that need more, such as payments, credentials or choices
+  with more options, ask you to open the phone.
+
+The cover screen uses the account and server the app is signed in to. Before the first message to
+a bot, agree to AI data sharing once in the app.
+
 ## Shortcuts and Siri
 
 On iPhone, Rakazo adds actions to Shortcuts, Siri and the Action button:

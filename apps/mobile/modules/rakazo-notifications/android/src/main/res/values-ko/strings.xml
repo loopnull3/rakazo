@@ -16,4 +16,22 @@
   <string name="rakazo_attention_failed">%1$s에 문제가 생겼어요</string>
   <string name="rakazo_attention_takeover">%1$s이(가) 화면에서 도움이 필요해요</string>
   <string name="rakazo_attention_input">%1$s이(가) 입력을 기다려요</string>
+  <string name="rakazo_cover_widget_description">커버 화면에서 봇에게 말하고 승인 요청에 답합니다.</string>
+  <string name="rakazo_cover_tap_to_speak">마이크를 누르고 말하세요.</string>
+  <string name="rakazo_cover_speak">말하기</string>
+  <string name="rakazo_cover_stop">듣기 중지</string>
+  <string name="rakazo_cover_next_bot">봇 바꾸기</string>
+  <string name="rakazo_cover_listening">듣는 중…</string>
+  <string name="rakazo_cover_working">작업 중…</string>
+  <string name="rakazo_cover_allow">허용</string>
+  <string name="rakazo_cover_deny">거절</string>
+  <string name="rakazo_cover_unlock">허용하려면 휴대폰 잠금을 해제하세요.</string>
+  <string name="rakazo_cover_open_phone">휴대폰을 펼쳐 앱에서 답하세요.</string>
+  <string name="rakazo_cover_sign_in">먼저 이 휴대폰의 Rakazo 앱에서 로그인하세요.</string>
+  <string name="rakazo_cover_consent">앱을 한 번 열어 이 채팅에서 AI 사용에 동의해 주세요.</string>
+  <string name="rakazo_cover_no_bots">앱에서 봇을 먼저 만드세요.</string>
+  <string name="rakazo_cover_mic_denied">Rakazo의 마이크 사용을 허용하세요.</string>
+  <string name="rakazo_cover_no_speech">이 휴대폰에는 음성 인식 기능이 없습니다.</string>
+  <string name="rakazo_cover_didnt_catch">잘 듣지 못했어요. 다시 말해 주세요.</string>
+  <string name="rakazo_cover_failed">서버에 연결하지 못했어요.</string>
 </resources>

@@ -1,0 +1,3 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Lists the widget among the Flex Window's widgets on Galaxy Z Flip phones. -->
+<samsung-appwidget-provider display="sub_screen" />

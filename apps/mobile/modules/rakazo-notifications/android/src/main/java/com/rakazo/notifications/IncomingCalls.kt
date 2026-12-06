@@ -8,6 +8,7 @@ import android.os.*
 import android.view.Gravity
 import android.widget.*
 import com.google.firebase.messaging.RemoteMessage
+import com.rakazo.notifications.cover.CoverWidget
 import expo.modules.notifications.service.ExpoFirebaseMessagingService
 import org.json.JSONObject
 import java.net.HttpURLConnection
@@ -24,7 +25,10 @@ class RakazoMessagingService : ExpoFirebaseMessagingService() {
     when (call.optString("kind")) {
       "incoming_call" -> IncomingCalls.report(this, call)
       "incoming_call_ended" -> IncomingCalls.settled(this, call)
-      else -> if (!SenderPush.present(this, call)) super.onMessageReceived(message)
+      else -> {
+        CoverWidget.refreshAfterPush(this, call)
+        if (!SenderPush.present(this, call)) super.onMessageReceived(message)
+      }
     }
   }
 }

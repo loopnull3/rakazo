@@ -5,6 +5,8 @@ import android.content.Context
 import android.content.Intent
 import android.os.Build
 import android.provider.Settings
+import com.rakazo.notifications.cover.CoverState
+import com.rakazo.notifications.cover.CoverWidget
 import expo.modules.kotlin.Promise
 import expo.modules.kotlin.modules.Module
 import expo.modules.kotlin.modules.ModuleDefinition
@@ -83,6 +85,8 @@ class RakazoNotificationsModule : Module() {
         storage.token = ""
         storage.headers = ""
         storage.spaceId = ""
+        CoverState.clear(context)
+        CoverWidget.render(context)
       } else {
         RakazoNotificationService.stop(context)
       }

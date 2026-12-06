@@ -35,6 +35,7 @@ import org.json.JSONException
 import org.json.JSONObject
 import java.io.ByteArrayOutputStream
 import java.io.IOException
+import java.io.InputStream
 import java.net.HttpURLConnection
 import java.net.URL
 import java.util.Locale
@@ -44,7 +45,7 @@ import kotlin.math.cos
 import kotlin.math.sin
 import kotlin.random.Random
 
-private class ApiException(val status: Int) : IOException()
+internal class ApiException(val status: Int) : IOException()
 private const val MAX_RPC_RESPONSE_BYTES = 16 * 1024 * 1024
 
 class RakazoNotificationService : Service() {
@@ -1013,39 +1014,16 @@ internal fun rpc(
   procedure: String,
   input: JSONObject,
 ): JSONObject {
-  if (!isAllowedNotificationEndpoint(endpoint)) throw IOException("Disallowed notification endpoint")
-  val connection = URL("$endpoint/rpc/$procedure").openConnection() as HttpURLConnection
+  val connection = openServer(endpoint, token, spaceId, headers, "/rpc/$procedure", readTimeoutMs = 15_000)
   return try {
     connection.requestMethod = "POST"
-    connection.connectTimeout = 8_000
-    connection.readTimeout = 15_000
     connection.doOutput = true
-    // An access proxy in front of the server answers a refused request with a redirect to its login
-    // page; following it would read that page as the server's answer.
-    connection.instanceFollowRedirects = false
-    serverHeaders(headers).forEach { (name, value) -> connection.setRequestProperty(name, value) }
-    connection.setRequestProperty("Content-Type", "application/json")
-    connection.setRequestProperty("Origin", "rakazo://")
-    connection.setRequestProperty("Authorization", "Bearer $token")
-    if (spaceId.isNotBlank()) {
-      connection.setRequestProperty("x-rakazo-space-id", spaceId)
-    }
     connection.outputStream.use {
       it.write(JSONObject().put("json", input).toString().toByteArray(Charsets.UTF_8))
     }
     val status = connection.responseCode
     if (status !in 200..299) throw ApiException(status)
-    val body = connection.inputStream.use { stream ->
-      val bytes = ByteArrayOutputStream()
-      val buffer = ByteArray(8_192)
-      while (true) {
-        val count = stream.read(buffer, 0, minOf(buffer.size, MAX_RPC_RESPONSE_BYTES - bytes.size() + 1))
-        if (count == -1) break
-        if (bytes.size() + count > MAX_RPC_RESPONSE_BYTES) throw IOException("Server response too large")
-        bytes.write(buffer, 0, count)
-      }
-      bytes.toString(Charsets.UTF_8.name())
-    }
+    val body = connection.inputStream.use { readBody(it, MAX_RPC_RESPONSE_BYTES) }
     val root = try {
       JSONObject(body)
     } catch (_: JSONException) {
@@ -1055,6 +1033,45 @@ internal fun rpc(
   } finally {
     connection.disconnect()
   }
+}
+
+/** A request to the app's server, carrying its session the way the app sends it. */
+internal fun openServer(
+  endpoint: String,
+  token: String,
+  spaceId: String,
+  headers: String,
+  path: String,
+  readTimeoutMs: Int,
+): HttpURLConnection {
+  if (!isAllowedNotificationEndpoint(endpoint)) throw IOException("Disallowed notification endpoint")
+  val connection = URL("$endpoint$path").openConnection() as HttpURLConnection
+  connection.connectTimeout = 8_000
+  connection.readTimeout = readTimeoutMs
+  // An access proxy in front of the server answers a refused request with a redirect to its login
+  // page; following it would read that page as the server's answer.
+  connection.instanceFollowRedirects = false
+  serverHeaders(headers).forEach { (name, value) -> connection.setRequestProperty(name, value) }
+  connection.setRequestProperty("Content-Type", "application/json")
+  connection.setRequestProperty("Origin", "rakazo://")
+  connection.setRequestProperty("Authorization", "Bearer $token")
+  if (spaceId.isNotBlank()) {
+    connection.setRequestProperty("x-rakazo-space-id", spaceId)
+  }
+  return connection
+}
+
+/** A response body of at most [limit] bytes. */
+internal fun readBody(stream: InputStream, limit: Int): String {
+  val bytes = ByteArrayOutputStream()
+  val buffer = ByteArray(8_192)
+  while (true) {
+    val count = stream.read(buffer, 0, minOf(buffer.size, limit - bytes.size() + 1))
+    if (count == -1) break
+    if (bytes.size() + count > limit) throw IOException("Server response too large")
+    bytes.write(buffer, 0, count)
+  }
+  return bytes.toString(Charsets.UTF_8.name())
 }
 
 /** The saved headers; a value that is not a JSON object of strings sends none. */
