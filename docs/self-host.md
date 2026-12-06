@@ -202,6 +202,8 @@ Compose bot homes mount only their own subdirectory of the application volume us
   voice.
 - [Tools and integrations](./self-host-integrations.md): web search, memory, MCP servers,
   messaging apps, cloud coding agents and payments.
+- [Phone gateway](./self-host-phone-gateway.md): bots text and call from your own phone,
+  paired over Bluetooth with a Linux computer.
 - [Bot email addresses](./self-host-inbound-email.md): an address for each bot, so mail you
   forward or CC to it starts its routines.
 - [Webhooks on a private network](./self-host-webhooks.md): receive webhooks while the app stays

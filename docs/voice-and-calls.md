@@ -58,6 +58,9 @@ Bots can call you too: ask "call me at 5 to go over the day", or a bot may call 
 the same reminder several times. You'll see that the bot is calling you; answer or **Decline**. A
 missed call shows **Call back** in the chat.
 
+On a self-hosted server, bots can also call other people from your own phone and number. See
+[Phone gateway](./self-host-phone-gateway.md).
+
 ## On mobile
 
 Choose **Device voice** in a bot's settings to have the phone read its replies. Automatic call

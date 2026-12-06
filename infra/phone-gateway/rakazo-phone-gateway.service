@@ -1,0 +1,15 @@
+[Unit]
+Description=Rakazo phone gateway: texts and calls from a phone paired over Bluetooth
+After=bluetooth.target network-online.target
+Wants=bluetooth.target network-online.target
+
+[Service]
+EnvironmentFile=/etc/rakazo/phone-gateway.env
+WorkingDirectory=/opt/rakazo-phone-gateway
+# obexd, which sends texts and reads contacts, runs on a session bus.
+ExecStart=/usr/bin/dbus-run-session -- /opt/rakazo-phone-gateway/.venv/bin/python gateway.py
+Restart=on-failure
+RestartSec=10
+
+[Install]
+WantedBy=multi-user.target
