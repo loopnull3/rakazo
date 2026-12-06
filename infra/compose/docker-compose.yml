@@ -571,7 +571,7 @@ services:
       timeout: 5s
       retries: 20
     ports:
-      - "127.0.0.1:3100:3100"
+      - "127.0.0.1:${RAKAZO_API_PORT:-3100}:3100"
     volumes:
       - ../../data:/data
       - ingress:/run/ingress
@@ -639,7 +639,7 @@ services:
       RAKAZO_THEME: ${RAKAZO_THEME:-}
       CRISP_WEBSITE_ID:
     ports:
-      - "${RAKAZO_WEB_BIND:-127.0.0.1}:5173:5173"
+      - "${RAKAZO_WEB_BIND:-127.0.0.1}:${RAKAZO_WEB_PORT:-5173}:5173"
     depends_on:
       - api
 

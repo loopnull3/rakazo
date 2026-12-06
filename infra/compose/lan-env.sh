@@ -7,7 +7,8 @@
 #
 # MODEL_NAME (default qwen3.6-uncensored) is the name the apps show; keep "qwen3.6" in it so the
 # Qwen thinking switch applies. PC_IP overrides this computer's detected LAN address; under WSL,
-# pass the Windows address, as WSL's own is not reachable from the phone.
+# pass the Windows address, as WSL's own is not reachable from the phone. RAKAZO_WEB_PORT and
+# RAKAZO_API_PORT move the stack off ports 5173 and 3100 when other programs use them.
 set -euo pipefail
 cd "$(dirname "$0")/../.."
 
@@ -70,10 +71,14 @@ for url in DATABASE_URL:POSTGRES_APP_PASSWORD DATABASE_MIGRATION_URL:POSTGRES_PA
   esac
 done
 
+for port in RAKAZO_WEB_PORT RAKAZO_API_PORT; do
+  if [ -n "${!port:-}" ]; then put "$port" "${!port}"; fi
+done
+web=http://$pc_ip:$(get RAKAZO_WEB_PORT | grep . || echo 5173)
 put RAKAZO_WEB_BIND 0.0.0.0
-put WEB_ORIGIN "http://$pc_ip:5173"
-put BETTER_AUTH_URL "http://$pc_ip:5173"
-put API_URL "http://$pc_ip:5173"
+put WEB_ORIGIN "$web"
+put BETTER_AUTH_URL "$web"
+put API_URL "$web"
 
 if [ "$mode" = pc ]; then
   put RAKAZO_LOCAL_MODELS_URL "http://${2:-$pc_ip}:8080/v1"
@@ -95,5 +100,5 @@ put PI_DEFAULT_PROVIDER local
 put PI_DEFAULT_MODEL "$model"
 put PI_DEFAULT_CREDENTIALS host
 
-echo "Wrote .env: open http://$pc_ip:5173, model $model at $(get RAKAZO_LOCAL_MODELS_URL)."
+echo "Wrote .env: open $web, model $model at $(get RAKAZO_LOCAL_MODELS_URL)."
 echo "Back up ENCRYPTION_KEY from .env; encrypted content cannot be recovered without it."

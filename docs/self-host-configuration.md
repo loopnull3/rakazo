@@ -247,7 +247,7 @@ listener, set `USER_DEVICE_FORWARD_ORIGIN` on that API to the listener's HTTP(S)
 Set it in that instance's process environment, such as a Compose override for a dedicated API
 service. Each configured address must reach exactly one API instance, which holds the WebSocket.
 
-The published-images stack publishes the web app on `127.0.0.1:5173` and the API on
+The Compose stacks publish the web app on `127.0.0.1:5173` and the API on
 `127.0.0.1:3100`; set `RAKAZO_WEB_PORT` or `RAKAZO_API_PORT` to use other host ports.
 For LAN access, set `RAKAZO_WEB_BIND` as described in
 [Connecting a phone on the same network](./self-host-clients.md#connecting-a-phone-on-the-same-network).
