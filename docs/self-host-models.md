@@ -113,8 +113,35 @@ A model in `RAKAZO_LOCAL_REASONING_MODELS` offers thinking levels and sends the 
 `reasoning_effort` (`medium` by default, `none` when thinking is off). Other local models never
 receive the field.
 
+Qwen 3.5 and later hybrid models (`qwen3.5`, `qwen3.6` and their GGUF, Ollama and Hugging Face
+names) are recognized by id and need no entry. Their chat template ignores `reasoning_effort`, so
+Rakazo offers thinking off or on and switches it with `chat_template_kwargs.enable_thinking`. It
+also sets `preserve_thinking`, which keeps earlier turns' reasoning in the prompt so the prompt
+cache keeps hitting, and sends the model's recommended sampling for each mode. The server must
+apply the model's own chat template (llama.cpp with `--jinja`, vLLM, SGLang); a server that ignores
+`chat_template_kwargs` keeps the model's default, which is thinking on.
+
+For example, Qwen3.6-35B-A3B as a 4-bit GGUF on llama.cpp with one 11 GB GPU keeps the attention
+layers on the GPU and as many experts as fit, and the rest in system memory:
+
+```sh
+llama-server -m Qwen3.6-35B-A3B-UD-Q4_K_M.gguf --jinja -c 131072 -ngl 99 --n-cpu-moe 30 \
+  -fa on --cache-type-k q8_0 --cache-type-v q8_0 --host 0.0.0.0 --port 8080
+```
+
+```env
+RAKAZO_LOCAL_MODELS=Qwen3.6-35B-A3B-UD-Q4_K_M
+RAKAZO_LOCAL_MODELS_URL=http://192.168.1.20:8080/v1
+RAKAZO_LOCAL_CONTEXT_WINDOW=131072
+```
+
+Lower `--n-cpu-moe` until the GPU's memory is nearly full; each step moves one more layer's
+experts onto the GPU. Only a quarter of the layers use full attention, so a long context costs
+little memory.
+
 `RAKAZO_LOCAL_MAX_TOKENS` is the output limit sent with every request to a local model, unless the
-connection sets its own max-tokens value. It never exceeds a quarter of
+connection sets its own max-tokens value. Unset, it is 4,096, or 32,768 for a model that thinks,
+because the reasoning counts against the same limit as the answer. It never exceeds a quarter of
 `RAKAZO_LOCAL_CONTEXT_WINDOW`, so the prompt keeps the rest; a higher limit leaves less room for the
 prompt, so long chats are compacted sooner.
 
@@ -340,7 +367,8 @@ For servers that accept standard `reasoning_effort`, enable **Supports thinking*
 **Advanced** when connecting. The setting is saved on the connection (no env var or restart).
 Existing connections default to disabled. Deployment-local models opt in through
 `RAKAZO_LOCAL_REASONING_MODELS`; reconnect through **Settings → Models** only to move to a personal
-connection.
+connection. A chat completions connection or local model serving Qwen 3.5 or later thinks without
+the setting and switches through its chat template instead; see [Local models](#local-models).
 
 Enabled connections default to medium thinking. Web and desktop expose **Thinking** in a bot's
 advanced settings; mobile inherits the same backend policy. Rakazo sends standard

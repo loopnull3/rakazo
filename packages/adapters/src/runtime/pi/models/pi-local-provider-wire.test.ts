@@ -137,6 +137,55 @@ describe("local model reasoning on the wire", () => {
   });
 });
 
+describe("Qwen3.5+ thinking on the wire", () => {
+  const qwen = "Qwen3.6-35B-A3B-UD-Q4_K_M";
+  const qwenServer = { ...localServer, RAKAZO_LOCAL_MODELS: qwen };
+
+  it("switches thinking through the chat template with Qwen's thinking sampling", async () => {
+    const request = await wireRequest(qwenServer, { id: qwen });
+    expect(request.chat_template_kwargs).toEqual({
+      enable_thinking: true,
+      preserve_thinking: true,
+    });
+    expect(request).not.toHaveProperty("reasoning_effort");
+    expect(request).toMatchObject({
+      temperature: 0.6,
+      top_p: 0.95,
+      top_k: 20,
+      presence_penalty: 0,
+    });
+    // A thinking model gets room for its thinking, under a quarter of the window.
+    expect(outputLimit(request)).toBe(30_000);
+  });
+
+  it("turns thinking off with instruct sampling", async () => {
+    const request = await wireRequest(qwenServer, { id: qwen, thinkingLevel: "off" });
+    expect(request.chat_template_kwargs).toEqual({
+      enable_thinking: false,
+      preserve_thinking: true,
+    });
+    expect(request).toMatchObject({
+      temperature: 0.7,
+      top_p: 0.8,
+      top_k: 20,
+      presence_penalty: 1.5,
+    });
+  });
+
+  it("applies to a user's own OpenAI-compatible connection too", async () => {
+    const request = await wireRequest(
+      localServer,
+      { id: "qwen3.6:35b-a3b", thinkingLevel: "off" },
+      "openai-compatible",
+    );
+    expect(request.chat_template_kwargs).toEqual({
+      enable_thinking: false,
+      preserve_thinking: true,
+    });
+    expect(request).not.toHaveProperty("reasoning_effort");
+  });
+});
+
 describe("local model server key on the wire", () => {
   it("sends RAKAZO_LOCAL_MODELS_API_KEY as the bearer token", async () => {
     await wireRequest({ ...localServer, RAKAZO_LOCAL_MODELS_API_KEY: " local-server-test-key " });

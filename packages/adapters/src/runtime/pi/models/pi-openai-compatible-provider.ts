@@ -65,6 +65,7 @@ import {
   withCompatibleTransport,
 } from "./pi-compatible-transport-pool.js";
 import { REASONING_THINKING_LEVELS } from "./pi-local-provider.js";
+import { isQwenHybridThinkingModel, QWEN_HYBRID_THINKING_PROFILE } from "./pi-qwen-thinking.js";
 
 export { OPENAI_COMPATIBLE_PROVIDER_ID };
 
@@ -101,13 +102,17 @@ const resolveHostname: ResolveHostname = (hostname) =>
 export function openAiCompatibleModel(
   id: string,
   baseUrl: string,
-  reasoning = false,
+  declaredReasoning = false,
   acceptsImages = false,
-  // A thinking model spends its output on thinking too, so it gets the wider default.
-  maxTokens = reasoning ? REASONING_MODEL_MAX_TOKENS : DEFAULT_MODEL_MAX_TOKENS,
+  maxTokens?: number,
   contextWindow = DEFAULT_MODEL_CONTEXT_WINDOW,
   apiProtocol: ModelApiProtocol = "chat-completions",
 ): Model<"openai-completions" | "openai-responses" | "anthropic-messages"> {
+  // Only chat completions carries the chat template's switch.
+  const qwen = apiProtocol === "chat-completions" && isQwenHybridThinkingModel(id);
+  const reasoning = declaredReasoning || qwen;
+  // A thinking model spends its output on thinking too, so it gets the wider default.
+  maxTokens ??= reasoning ? REASONING_MODEL_MAX_TOKENS : DEFAULT_MODEL_MAX_TOKENS;
   return {
     id,
     name: id,
@@ -125,14 +130,16 @@ export function openAiCompatibleModel(
         // reject; a model the built-in catalog knows keeps its own thinking settings.
         anthropicCatalogThinking(id)
       : {
+          thinkingLevelMap: reasoning ? { ...REASONING_THINKING_LEVELS } : { off: "none" },
+          ...(qwen ? QWEN_HYBRID_THINKING_PROFILE : {}),
           compat: {
             // `store: false` is already the default, and Google's endpoint rejects the field.
             supportsStore: false,
             supportsDeveloperRole: false,
             supportsReasoningEffort: reasoning,
             thinkingFormat: "openai",
+            ...(qwen ? QWEN_HYBRID_THINKING_PROFILE.compat : {}),
           },
-          thinkingLevelMap: reasoning ? { ...REASONING_THINKING_LEVELS } : { off: "none" },
         }),
     input: inputModalities(acceptsImages),
     cost: { input: 0, output: 0, cacheRead: 0, cacheWrite: 0 },

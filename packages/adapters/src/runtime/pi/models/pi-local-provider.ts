@@ -7,9 +7,10 @@ import { pacerTokensPerMinute } from "../../../models/endpoints/token-pacer.js";
 import { declaredVisionModelIds, inputModalities } from "../../../models/model-modalities.js";
 import { createNodeFetchDispatcher } from "../../../network/proxy-dispatcher.js";
 import { fetchPairedWithDispatcher } from "../../../network/undici-fetch.js";
-import { MODEL_STREAM_AGENT_TIMEOUTS } from "../pi-runtime-limits.js";
+import { MODEL_STREAM_AGENT_TIMEOUTS, REASONING_MODEL_MAX_TOKENS } from "../pi-runtime-limits.js";
 import { splitLeadingThinkBlock } from "../stream/pi-think-tags.js";
 import { LOCAL_PROVIDER_ID, localModelIds, localModelsApiKey } from "./pi-local-provider-id.js";
+import { isQwenHybridThinkingModel, QWEN_HYBRID_THINKING_PROFILE } from "./pi-qwen-thinking.js";
 
 /** Reasoning effort names for an OpenAI-style chat completions server that accepts them. */
 export const REASONING_THINKING_LEVELS: Model<"openai-completions">["thinkingLevelMap"] = {
@@ -70,8 +71,9 @@ function tokenLimit(name: string, fallback: number): number {
 }
 
 function localModel(id: string): Model<"openai-completions"> {
+  const qwen = isQwenHybridThinkingModel(id);
   // Same comma-separated id list as the vision opt-in.
-  const reasoning = declaredVisionModelIds(LOCAL_REASONING_MODELS_ENV).has(id);
+  const reasoning = qwen || declaredVisionModelIds(LOCAL_REASONING_MODELS_ENV).has(id);
   return {
     id,
     name: id,
@@ -83,11 +85,17 @@ function localModel(id: string): Model<"openai-completions"> {
       ? { supportsDeveloperRole: false, supportsReasoningEffort: true, thinkingFormat: "openai" }
       : { supportsDeveloperRole: false, supportsReasoningEffort: false },
     ...(reasoning ? { thinkingLevelMap: { ...REASONING_THINKING_LEVELS } } : {}),
+    ...(qwen ? QWEN_HYBRID_THINKING_PROFILE : {}),
     input: inputModalities(localVisionModelIds().has(id)),
     // Runs on the operator's own hardware, so there is nothing to bill.
     cost: { input: 0, output: 0, cacheRead: 0, cacheWrite: 0 },
     contextWindow: tokenLimit("RAKAZO_LOCAL_CONTEXT_WINDOW", DEFAULT_CONTEXT_WINDOW),
-    maxTokens: tokenLimit("RAKAZO_LOCAL_MAX_TOKENS", DEFAULT_MAX_TOKENS),
+    // Thinking shares the output limit with the answer, so a thinking model gets the wider
+    // default; the runtime still keeps it under a quarter of the window.
+    maxTokens: tokenLimit(
+      "RAKAZO_LOCAL_MAX_TOKENS",
+      reasoning ? REASONING_MODEL_MAX_TOKENS : DEFAULT_MAX_TOKENS,
+    ),
   };
 }
 
