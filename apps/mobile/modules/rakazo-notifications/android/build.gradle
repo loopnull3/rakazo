@@ -13,9 +13,24 @@ android {
   }
 }
 
+// The cover screen's speech engine on the Snapdragon NPU, only once npu-speech/build.sh has built it.
+def npuSpeech = file('npu-speech/build/jniLibs/arm64-v8a/libsherpa-onnx-jni.so').exists()
+if (npuSpeech) {
+  android {
+    defaultConfig { consumerProguardFiles 'npu-speech/proguard-rules.pro' }
+    sourceSets.main {
+      java.srcDirs += ['npu-speech/src', 'npu-speech/build/java']
+      res.srcDirs += 'npu-speech/res'
+      assets.srcDirs += 'npu-speech/build/assets'
+      jniLibs.srcDirs += 'npu-speech/build/jniLibs'
+    }
+  }
+}
+
 dependencies {
   implementation project(':expo-notifications')
   implementation 'com.google.firebase:firebase-messaging:25.0.1'
+  if (npuSpeech) implementation 'org.apache.commons:commons-compress:1.27.1'
   testImplementation 'junit:junit:4.13.2'
   // The real parser: Android's own org.json is a stub in local unit tests.
   testImplementation 'org.json:json:20240303'

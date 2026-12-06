@@ -74,6 +74,30 @@ Widgets**. It shows the latest reply from the bot you talked to last.
 The cover screen uses the account and server the app is signed in to. Before the first message to
 a bot, agree to AI data sharing once in the app.
 
+### Speech on the Snapdragon NPU
+
+An Android build can recognize speech on the phone's Hexagon NPU instead, with
+[sherpa-onnx](https://github.com/k2-fsa/sherpa-onnx) and SenseVoice Small (Korean, English,
+Japanese, Chinese and Cantonese). It works on Snapdragon 888 through 8 Elite Gen 5 (SM8350 to
+SM8850); the Galaxy Z Flip5 is SM8550 with Hexagon v73. Build the engine once with the Android NDK,
+then build the app as usual:
+
+```sh
+ANDROID_NDK=$HOME/Android/Sdk/ndk/27.2.12479018 HTP_ARCHS=v73 \
+  apps/mobile/modules/rakazo-notifications/android/npu-speech/build.sh
+```
+
+With `HTP_ARCHS=v73` the engine adds about 35 MB to the app; leaving it out supports every phone
+above for about 50 MB more. The build adds Qualcomm's QNN runtime, which sherpa-onnx redistributes
+from the Qualcomm AI Runtime SDK under Qualcomm's license. Delete `npu-speech/build` to go back to
+the phone's recognizer.
+
+The first time the cover assistant opens on Wi-Fi, the phone downloads the model compiled for its
+chip (about 160 MB, unpacked to about 250 MB), with progress in a notification. Until then, and on
+other phones, the phone's own recognizer listens. One utterance can last up to 10 seconds; voice
+detection ends it after a short pause. If the NPU refuses the model, the app falls back to the
+phone's recognizer until it is updated or reinstalled.
+
 ## Shortcuts and Siri
 
 On iPhone, Rakazo adds actions to Shortcuts, Siri and the Action button:

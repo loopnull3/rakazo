@@ -101,7 +101,7 @@ class CoverAssistantActivity : Activity(), CoverSpeech.Listener {
   override fun onDestroy() {
     destroyed = true
     api?.close()
-    speech?.cancel()
+    speech?.close()
     worker.shutdownNow()
     follower.shutdownNow()
     super.onDestroy()
@@ -192,7 +192,7 @@ class CoverAssistantActivity : Activity(), CoverSpeech.Listener {
       requestPermissions(arrayOf(Manifest.permission.RECORD_AUDIO), MICROPHONE_REQUEST)
       return
     }
-    val recognizer = speech ?: CoverSpeech(this, this).also { speech = it }
+    val recognizer = speech ?: CoverSpeech.create(this, this).also { speech = it }
     if (!recognizer.available) {
       show(R.string.rakazo_cover_no_speech)
       return

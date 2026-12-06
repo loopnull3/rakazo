@@ -1,0 +1,4 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+  <string name="rakazo_npu_speech_model">커버 화면 음성 인식 모델</string>
+</resources>

@@ -8,12 +8,8 @@ import android.speech.RecognitionListener
 import android.speech.RecognizerIntent
 import android.speech.SpeechRecognizer
 
-/**
- * Speech to text on the phone itself. The on-device recognizer keeps audio on the phone and
- * streams partial words; where it lacks the language, its pack is requested and this attempt
- * falls back to the phone's default recognizer, which prefers offline too. Main thread only.
- */
-internal class CoverSpeech(private val context: Context, private val listener: Listener) {
+/** Speech to text on the phone itself. Callers and listeners stay on the main thread. */
+internal interface CoverSpeech {
   interface Listener {
     fun onPartial(text: String)
     /** How loud the voice is, 0 to 1. */
@@ -23,25 +19,64 @@ internal class CoverSpeech(private val context: Context, private val listener: L
     fun onNothing(permission: Boolean)
   }
 
+  val available: Boolean
+
+  fun start(languageTag: String)
+
+  /** Stops listening and lets the words heard so far arrive as the final result. */
+  fun stop()
+
+  fun cancel()
+
+  /** Cancels and lets go of the engine for good. */
+  fun close() = cancel()
+
+  /** Builds one engine; a build may add another, such as the NPU engine in npu-speech/. */
+  fun interface Factory {
+    /** Null when this engine cannot run on this phone yet. */
+    fun create(context: Context, listener: Listener): CoverSpeech?
+  }
+
+  companion object {
+    private const val NPU_FACTORY = "com.rakazo.notifications.cover.npu.NpuSpeechFactory"
+
+    /** The NPU engine when this build has it and it is ready, else the phone's recognizer. */
+    fun create(context: Context, listener: Listener): CoverSpeech {
+      val npu = runCatching {
+        Class.forName(NPU_FACTORY).getDeclaredConstructor().newInstance() as Factory
+      }.getOrNull()
+      return npu?.create(context, listener) ?: SystemSpeech(context, listener)
+    }
+  }
+}
+
+/**
+ * The phone's recognizer. The on-device one keeps audio on the phone and streams partial words;
+ * where it lacks the language, its pack is requested and this attempt falls back to the phone's
+ * default recognizer, which prefers offline too.
+ */
+internal class SystemSpeech(
+  private val context: Context,
+  private val listener: CoverSpeech.Listener,
+) : CoverSpeech {
   private var recognizer: SpeechRecognizer? = null
   private var language = ""
   private var fellBack = false
 
-  val available: Boolean
+  override val available: Boolean
     get() = SpeechRecognizer.isRecognitionAvailable(context) || onDeviceAvailable()
 
-  fun start(languageTag: String) {
+  override fun start(languageTag: String) {
     language = languageTag
     fellBack = false
     listen(onDevice = onDeviceAvailable())
   }
 
-  /** Stops listening and lets the words heard so far arrive as the final result. */
-  fun stop() {
+  override fun stop() {
     recognizer?.stopListening()
   }
 
-  fun cancel() {
+  override fun cancel() {
     recognizer?.cancel()
     release()
   }
