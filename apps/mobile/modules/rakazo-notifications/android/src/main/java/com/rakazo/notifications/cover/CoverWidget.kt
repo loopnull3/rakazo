@@ -36,6 +36,9 @@ internal object CoverWidget {
 
   /** The Flex Window's display, as Samsung's Flex Window guide launches activities onto it. */
   private const val COVER_DISPLAY_ID = 1
+  /** The face's size in the widget layout. */
+  private const val FACE_WIDTH_DP = 320
+  private const val FACE_HEIGHT_DP = 72
   private val executor = Executors.newSingleThreadExecutor()
 
   private fun ids(context: Context): IntArray =
@@ -62,6 +65,17 @@ internal object CoverWidget {
         else -> state.reply.ifBlank { copy.getString(R.string.rakazo_cover_tap_to_speak) }
       },
     )
+    val mood = when {
+      approval != null || state.needsPhone -> CoverMood.ASKING
+      state.working -> CoverMood.THINKING
+      else -> CoverMood.IDLE
+    }
+    val density = context.resources.displayMetrics.density
+    views.setImageViewBitmap(
+      R.id.rakazo_cover_face,
+      coverFaceBitmap(mood, (FACE_WIDTH_DP * density).toInt(), (FACE_HEIGHT_DP * density).toInt()),
+    )
+    views.setOnClickPendingIntent(R.id.rakazo_cover_face, launch(context, ACTION_OPEN))
     views.setViewVisibility(R.id.rakazo_cover_approval, if (approval != null) View.VISIBLE else View.GONE)
     views.setViewVisibility(R.id.rakazo_cover_mic, if (approval != null) View.GONE else View.VISIBLE)
     views.setOnClickPendingIntent(R.id.rakazo_cover_text, launch(context, ACTION_OPEN))

@@ -13,6 +13,7 @@ import android.os.Build
 import android.os.Bundle
 import android.os.Handler
 import android.os.Looper
+import android.os.SystemClock
 import android.util.Log
 import android.view.Gravity
 import android.view.View
@@ -54,9 +55,11 @@ class CoverAssistantActivity : Activity(), CoverSpeech.Listener {
   private var sending = false
   private var pendingAction: Intent? = null
   private var speech: CoverSpeech? = null
+  /** The face smiles until then, after a reply or a tap. */
+  private var happyUntil = 0L
 
   private lateinit var botView: TextView
-  private lateinit var statusView: TextView
+  private lateinit var faceView: CoverFaceView
   private lateinit var textView: TextView
   private lateinit var heardView: TextView
   private lateinit var approvalRow: LinearLayout
@@ -157,6 +160,7 @@ class CoverAssistantActivity : Activity(), CoverSpeech.Listener {
   }
 
   private fun apply(next: CoverThread) {
+    if (thread != null && next.reply != null && next.reply != state.reply) smile(HAPPY_MS)
     thread = next
     notice = null
     state = state.withThread(next)
@@ -208,6 +212,10 @@ class CoverAssistantActivity : Activity(), CoverSpeech.Listener {
     } else {
       speech?.stop()
     }
+  }
+
+  override fun onLevel(level: Float) {
+    faceView.level = level
   }
 
   override fun onPartial(text: String) {
@@ -330,14 +338,31 @@ class CoverAssistantActivity : Activity(), CoverSpeech.Listener {
     render()
   }
 
+  private fun smile(durationMs: Long) {
+    happyUntil = SystemClock.uptimeMillis() + durationMs
+    main.postDelayed({ if (!destroyed) render() }, durationMs)
+  }
+
+  private fun mood(approval: CoverApproval?): CoverMood = when {
+    listening -> CoverMood.LISTENING
+    notice == R.string.rakazo_cover_didnt_catch || notice == R.string.rakazo_cover_unlock -> CoverMood.ASKING
+    notice != null -> CoverMood.SAD
+    approval != null || thread?.question != null || state.needsPhone -> CoverMood.ASKING
+    sending || state.working -> CoverMood.THINKING
+    SystemClock.uptimeMillis() < happyUntil -> CoverMood.HAPPY
+    else -> CoverMood.IDLE
+  }
+
   private fun render() {
     val approval = thread?.approval ?: state.approval
     botView.text = state.botName.ifBlank { getString(R.string.rakazo_cover_title) } +
       if (bots.size > 1) "  ›" else ""
-    statusView.text = when {
+    faceView.mood = mood(approval)
+    // The face shows what the assistant is doing; screen readers hear it in words.
+    faceView.contentDescription = when {
       listening -> getString(R.string.rakazo_cover_listening)
       sending || state.working -> getString(R.string.rakazo_cover_working)
-      else -> ""
+      else -> null
     }
     textView.text = when {
       notice != null -> getString(notice!!)
@@ -361,10 +386,6 @@ class CoverAssistantActivity : Activity(), CoverSpeech.Listener {
       orientation = LinearLayout.VERTICAL
       setBackgroundColor(Color.BLACK)
     }
-    val header = LinearLayout(this).apply {
-      orientation = LinearLayout.HORIZONTAL
-      gravity = Gravity.CENTER_VERTICAL
-    }
     botView = TextView(this).apply {
       setTextColor(Color.WHITE)
       textSize = 16f
@@ -373,14 +394,10 @@ class CoverAssistantActivity : Activity(), CoverSpeech.Listener {
       contentDescription = getString(R.string.rakazo_cover_next_bot)
       setOnClickListener { nextBot() }
     }
-    statusView = TextView(this).apply {
-      setTextColor(MUTED_COLOR)
-      textSize = 13f
-      gravity = Gravity.END
-      maxLines = 1
+    faceView = CoverFaceView(this).apply {
+      // A tap makes it smile, as a pet would.
+      setOnClickListener { if (mood == CoverMood.IDLE) { smile(PET_MS); render() } }
     }
-    header.addView(botView, LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f))
-    header.addView(statusView)
     textView = TextView(this).apply {
       setTextColor(Color.WHITE)
       textSize = 18f
@@ -408,8 +425,9 @@ class CoverAssistantActivity : Activity(), CoverSpeech.Listener {
       background = GradientDrawable().apply { shape = GradientDrawable.OVAL; setColor(Color.WHITE) }
       setOnClickListener { toggleListening() }
     }
-    root.addView(header)
-    root.addView(scroll, LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, 0, 1f).apply { topMargin = dp(8) })
+    root.addView(botView)
+    root.addView(faceView, LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, dp(112)))
+    root.addView(scroll, LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, 0, 1f).apply { topMargin = dp(4) })
     root.addView(heardView, LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT).apply { topMargin = dp(6) })
     root.addView(approvalRow, LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT).apply { topMargin = dp(10) })
     root.addView(micButton, LinearLayout.LayoutParams(dp(64), dp(64)).apply {
@@ -498,6 +516,8 @@ class CoverAssistantActivity : Activity(), CoverSpeech.Listener {
     /** A reply on a local model can take minutes; past this the app has it. */
     const val FOLLOW_LIMIT_MS = 15 * 60 * 1000L
     const val STREAM_WAIT_MS = 60_000
+    const val HAPPY_MS = 2_500L
+    const val PET_MS = 1_200L
     val MUTED_COLOR = Color.rgb(160, 160, 160)
     val DENY_COLOR = Color.rgb(58, 58, 60)
     val LISTENING_COLOR = Color.rgb(255, 69, 58)

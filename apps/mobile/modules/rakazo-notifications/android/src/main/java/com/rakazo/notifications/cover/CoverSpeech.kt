@@ -16,6 +16,8 @@ import android.speech.SpeechRecognizer
 internal class CoverSpeech(private val context: Context, private val listener: Listener) {
   interface Listener {
     fun onPartial(text: String)
+    /** How loud the voice is, 0 to 1. */
+    fun onLevel(level: Float)
     fun onFinal(text: String)
     /** Nothing usable was heard, or the recognizer failed; [permission] when the microphone is off. */
     fun onNothing(permission: Boolean)
@@ -96,7 +98,11 @@ internal class CoverSpeech(private val context: Context, private val listener: L
 
     override fun onReadyForSpeech(params: Bundle?) {}
     override fun onBeginningOfSpeech() {}
-    override fun onRmsChanged(rmsdB: Float) {}
+    override fun onRmsChanged(rmsdB: Float) {
+      // Recognizers report roughly -2 dB in silence and 10 dB for clear speech.
+      listener.onLevel(((rmsdB + 2f) / 12f).coerceIn(0f, 1f))
+    }
+
     override fun onBufferReceived(buffer: ByteArray?) {}
     override fun onEndOfSpeech() {}
     override fun onEvent(eventType: Int, params: Bundle?) {}
