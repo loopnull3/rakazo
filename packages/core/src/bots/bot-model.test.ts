@@ -60,6 +60,19 @@ describe("botModelState", () => {
     expect(state.thinkingLevels).toEqual(["off", "low", "high"]);
   });
 
+  it("lists off for a model that only thinks or not", () => {
+    const state = botModelState({
+      credentials: [{ provider: "local", label: "Local" }] as unknown as ModelCredential[],
+      catalog: [
+        { provider: "local", id: "qwen3.6", label: "Qwen", thinkingLevels: ["off", "high"] },
+      ] as unknown as ModelCatalogEntry[],
+      me: { defaultProvider: "local", defaultModel: "qwen3.6" },
+      modelKey: "",
+    });
+    expect(state.defaultThinkingLevel).toBe("high");
+    expect(state.thinkingLevels).toEqual(["off", "high"]);
+  });
+
   it("lists the Space default's model for a pinned bot even when no connection offers it", () => {
     const state = botModelState({
       credentials,

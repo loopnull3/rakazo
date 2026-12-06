@@ -123,13 +123,15 @@ export function botModelState({
   const credential = pinned
     ? credentials.find((entry) => entry.id === pinned)
     : credentialForModel(credentials, provider, modelId);
-  const onLevels = modelThinkingLevels(credential, entry, modelId).filter(
-    (level) => level !== "off",
-  );
+  const levels = modelThinkingLevels(credential, entry, modelId);
+  const onLevels = levels.filter((level) => level !== "off");
   const defaultThinkingLevel = modelDefaultThinkingLevel(credential, modelId, onLevels);
-  // Off is listed only when it is the model's default, so the level in use can always be picked.
+  // Off is listed when it is the model's default, so the level in use can always be picked, and
+  // when thinking is the model's only other level, so a model that thinks or not can be switched.
+  const offListed =
+    defaultThinkingLevel === "off" || (onLevels.length === 1 && levels.includes("off"));
   const thinkingLevels: ThinkingLevel[] =
-    onLevels.length && defaultThinkingLevel === "off" ? ["off", ...onLevels] : onLevels;
+    onLevels.length && offListed ? ["off", ...onLevels] : onLevels;
 
   return {
     selectedModel,
