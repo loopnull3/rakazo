@@ -63,9 +63,10 @@ working status while a bot runs.
 On a Galaxy Z Flip with a Flex Window, add the **Rakazo** widget in **Settings → Cover screen →
 Widgets**. It shows the latest reply from the bot you talked to last.
 
-- Tap the microphone and speak. The phone turns your words into text and sends them to the bot,
-  and its reply appears on the cover screen. The first time, the phone may download its offline
-  speech pack for your language.
+- Tap the microphone and speak. The phone turns your words into text and sends them to the bot.
+  Its reply appears on the cover screen as the bot writes it, and the phone's text-to-speech voice
+  reads it aloud a sentence at a time; tapping the microphone again stops it. The first time, the
+  phone may download its offline speech pack for your language.
 - Tap the bot's name to switch to another bot.
 - When the bot asks for an [approval](./approvals.md), **Allow** and **Deny** appear. Allow asks
   you to unlock the phone first. Requests that need more, such as payments, credentials or choices

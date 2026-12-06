@@ -55,6 +55,7 @@ class CoverAssistantActivity : Activity(), CoverSpeech.Listener {
   private var sending = false
   private var pendingAction: Intent? = null
   private var speech: CoverSpeech? = null
+  private var voice: CoverVoice? = null
   /** The face smiles until then, after a reply or a tap. */
   private var happyUntil = 0L
   /** The reply the bot is writing, shown until the chat is read again. */
@@ -98,6 +99,7 @@ class CoverAssistantActivity : Activity(), CoverSpeech.Listener {
   override fun onStop() {
     // The microphone stays off whenever the screen is not in front of the person.
     if (listening) stopListening(cancel = true)
+    voice?.stop()
     super.onStop()
   }
 
@@ -105,6 +107,7 @@ class CoverAssistantActivity : Activity(), CoverSpeech.Listener {
     destroyed = true
     api?.close()
     speech?.close()
+    voice?.close()
     worker.shutdownNow()
     follower.shutdownNow()
     super.onDestroy()
@@ -201,11 +204,19 @@ class CoverAssistantActivity : Activity(), CoverSpeech.Listener {
       show(R.string.rakazo_cover_no_speech)
       return
     }
+    // The phone listens to the person, not to itself.
+    voice?.stop()
     listening = true
     notice = null
     heard = ""
     render()
-    recognizer.start(NotificationStorage(this).locale.ifBlank { Locale.getDefault().toLanguageTag() })
+    recognizer.start(languageTag())
+  }
+
+  private fun languageTag() = NotificationStorage(this).locale.ifBlank { Locale.getDefault().toLanguageTag() }
+
+  private fun say(words: String) {
+    (voice ?: CoverVoice(this, languageTag()).also { voice = it }).say(words)
   }
 
   private fun stopListening(cancel: Boolean) {
@@ -249,7 +260,7 @@ class CoverAssistantActivity : Activity(), CoverSpeech.Listener {
       ui {
         state = state.copy(working = true)
         render()
-        follow()
+        follow(aloud = true)
       }
     }
   }
@@ -287,7 +298,7 @@ class CoverAssistantActivity : Activity(), CoverSpeech.Listener {
       client.answer(botId, approval.runId, approval.messageId, answer, CoverApi.nonce())
       ui {
         apply(fresh.copy(approval = null, working = true))
-        follow()
+        follow(aloud = true)
       }
     }
   }
@@ -295,9 +306,10 @@ class CoverAssistantActivity : Activity(), CoverSpeech.Listener {
   /**
    * Follows the chat's events and re-reads it after each change, until the run finishes or
    * waits for the person. Events that arrive during a read are covered by that read. Meanwhile
-   * the reply shows as the bot writes it.
+   * the reply shows as the bot writes it, and after the person spoke or answered here, [aloud]
+   * reads it out sentence by sentence.
    */
-  private fun follow() {
+  private fun follow(aloud: Boolean = false) {
     val client = api ?: return
     val botId = state.botId
     val me = userId
@@ -307,6 +319,7 @@ class CoverAssistantActivity : Activity(), CoverSpeech.Listener {
       var cursor = start
       var failures = 0
       var writing: CoverDraft? = null
+      val reading = if (aloud) ReadAloud() else null
       val until = System.currentTimeMillis() + FOLLOW_LIMIT_MS
       while (!destroyed && !Thread.currentThread().isInterrupted && System.currentTimeMillis() < until) {
         try {
@@ -314,6 +327,8 @@ class CoverAssistantActivity : Activity(), CoverSpeech.Listener {
           cursor = client.follow(botId, cursor, STREAM_WAIT_MS) { event ->
             changed = event.type in CHANGES
             val written = writing.next(event)
+            val words = reading?.next(event, written).orEmpty()
+            if (words.isNotBlank()) ui { if (state.botId == botId) say(words) }
             // A change re-reads the chat below, which shows the draft along with it.
             if (!changed && written != writing) {
               ui {

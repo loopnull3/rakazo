@@ -108,10 +108,37 @@ class CoverThreadTest {
   @Test
   fun `starts the draft over after a reset, a new run or a new message`() {
     val written = CoverDraft("run-1", "Draft")
-    assertEquals("", written.next(progress("run-1", """{"reset":true}"""))?.text)
+    assertNull(written.next(progress("run-1", """{"reset":true}""")))
     assertEquals(CoverDraft("run-2", "New"), written.next(progress("run-2", """{"text":"New","streaming":true}""")))
     assertNull(written.next(parseCoverEvent("""{"json":{"type":"run.started","runId":"run-3"}}""")!!))
     assertNull(written.next(parseCoverEvent("""{"json":{"type":"thread.message.created","runId":"run-1"}}""")!!))
     assertEquals(written, written.next(parseCoverEvent("""{"json":{"type":"thread.message.updated","runId":"run-1"}}""")!!))
+  }
+
+  @Test
+  fun `waits for the start of streamed text when opened partway`() {
+    assertNull(null.next(progress("run-1", """{"delta":"lo there","streaming":true}""")))
+  }
+
+  private fun landed(text: String) = parseCoverEvent(
+    JSONObject().put("json", JSONObject().put("type", "thread.message.created").put("runId", "run-1")
+      .put("payload", JSONObject().put("role", "bot")
+        .put("blocks", JSONArray().put(JSONObject().put("kind", "text").put("text", text))))).toString(),
+  )!!
+
+  @Test
+  fun `reads each finished sentence once, then the rest when the reply lands`() {
+    val reading = ReadAloud()
+    var draft: CoverDraft? = null
+    val heard = listOf(
+      progress("run-1", """{"text":"Hello **there**. It is","streaming":true}"""),
+      progress("run-1", """{"delta":" 3.5 degrees","streaming":true}"""),
+      progress("run-1", """{"delta":" today.\n\n1. Take","streaming":true}"""),
+      landed("Hello **there**. It is 3.5 degrees today.\n\n1. Take a coat."),
+    ).map { event ->
+      draft = draft.next(event)
+      reading.next(event, draft)
+    }
+    assertEquals(listOf("Hello there.", "", "It is 3.5 degrees today.", "Take a coat."), heard.map(String::trim))
   }
 }

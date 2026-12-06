@@ -192,16 +192,14 @@ internal fun CoverDraft?.next(event: CoverEvent): CoverDraft? {
   val runId = event.runId
   if (event.type != "thread.progress" || runId == null) return this
   val payload = event.payload
-  var text = if (this?.runId == runId) this.text else ""
-  if (payload.optBoolean("reset")) text = ""
-  if (payload.optBoolean("streaming") && !payload.optBoolean("activity")) {
-    text = when {
-      payload.has("delta") -> text + payload.optString("delta")
-      payload.has("text") -> payload.optString("text")
-      else -> text
-    }
+  val draft = if (payload.optBoolean("reset")) null else this
+  if (!payload.optBoolean("streaming") || payload.optBoolean("activity")) return draft
+  return when {
+    payload.has("text") -> CoverDraft(runId, payload.optString("text"))
+    // Text streams from a first `text`; a cover opened partway waits for the next one.
+    draft != null && draft.runId == runId -> CoverDraft(runId, draft.text + payload.optString("delta"))
+    else -> draft
   }
-  return CoverDraft(runId, text)
 }
 
 /** Hands each event's `data` to [handle] until it answers false. A frame over 1 MiB is skipped. */
