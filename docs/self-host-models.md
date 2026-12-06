@@ -144,15 +144,17 @@ the same model on a phone. Turn on **Serve on the network** in its settings, set
 least `RAKAZO_LOCAL_CONTEXT_WINDOW`, and use the address and key it shows:
 
 ```env
-RAKAZO_LOCAL_MODELS=Qwen3.6-35B-A3B-UD-Q4_K_M
+RAKAZO_LOCAL_MODELS=Qwen3.6-35B-A3B-Q4_K_M
 RAKAZO_LOCAL_MODELS_URL=http://192.168.1.30:8765/v1
 RAKAZO_LOCAL_MODELS_API_KEY=key-shown-on-the-phone
 RAKAZO_LOCAL_CONTEXT_WINDOW=32768
 MODEL_STREAM_IDLE_TIMEOUT_MS=900000
 ```
 
-A phone can take several minutes to read a bot's first prompt, and Rakazo ends a model stream that
-sends no data for three minutes (keep-alive comments do not count), so raise
+A phone can take several minutes to read a bot's first prompt on its CPU cores; a Snapdragon phone
+that reads prompts on its NPU is several times faster, with a model in a type the NPU takes, such as
+Q4_0 or Q4_K_M. Rakazo ends a model stream that sends no data for three minutes (keep-alive
+comments do not count), so raise
 [`MODEL_STREAM_IDLE_TIMEOUT_MS`](./self-host-configuration.md#core-settings) for a server this slow.
 It applies to every model of the deployment. Later turns reuse what the server has already read.
 
