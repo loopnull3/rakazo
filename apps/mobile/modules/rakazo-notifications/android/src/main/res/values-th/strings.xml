@@ -16,4 +16,8 @@
   <string name="rakazo_attention_failed">เกิดปัญหาระหว่างทำงาน: %1$s</string>
   <string name="rakazo_attention_takeover">%1$s ต้องการให้คุณช่วยบนหน้าจอ</string>
   <string name="rakazo_attention_input">%1$s รอคำตอบจากคุณ</string>
+  <string name="rakazo_wake_channel">คำปลุก</string>
+  <string name="rakazo_wake_listening">กำลังฟัง “%1$s”</string>
+  <string name="rakazo_wake_preparing">กำลังดาวน์โหลดโมเดลเสียงผ่าน Wi-Fi</string>
+  <string name="rakazo_wake_turn_off">ปิด</string>
 </resources>

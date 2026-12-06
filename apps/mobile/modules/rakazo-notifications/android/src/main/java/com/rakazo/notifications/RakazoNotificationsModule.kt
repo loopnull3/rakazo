@@ -7,6 +7,7 @@ import android.os.Build
 import android.provider.Settings
 import com.rakazo.notifications.cover.CoverState
 import com.rakazo.notifications.cover.CoverWidget
+import com.rakazo.notifications.wake.WakeWordService
 import expo.modules.kotlin.Promise
 import expo.modules.kotlin.modules.Module
 import expo.modules.kotlin.modules.ModuleDefinition
@@ -17,6 +18,8 @@ class RakazoNotificationsModule : Module() {
     Name("RakazoNotifications")
     Constants("supportsSenderAvatars" to true)
     Events("onIncomingCallChanged")
+    // Android lets the microphone start only while the app is in front.
+    OnActivityEntersForeground { WakeWordService.sync(context()) }
     OnStartObserving {
       val receiver = object : android.content.BroadcastReceiver() {
         override fun onReceive(context: Context, intent: Intent) { sendEvent("onIncomingCallChanged", emptyMap<String, String>()) }
@@ -87,13 +90,28 @@ class RakazoNotificationsModule : Module() {
         storage.spaceId = ""
         CoverState.clear(context)
         CoverWidget.render(context)
+        WakeWordService.sync(context)
       } else {
         RakazoNotificationService.stop(context)
       }
     }
 
     AsyncFunction("setOpenThread") { botId: String?, threadId: String? ->
+      if (botId != null) NotificationStorage(context()).lastBotId = botId
       RakazoNotificationService.setOpenThread(context(), botId, threadId)
+    }
+
+    AsyncFunction("getWakeWord") {
+      val storage = NotificationStorage(context())
+      mapOf("available" to WakeWordService.available, "on" to storage.wakeWordOn, "word" to storage.wakeWord)
+    }
+
+    AsyncFunction("setWakeWord") { on: Boolean, word: String ->
+      val context = context()
+      val storage = NotificationStorage(context)
+      storage.wakeWordOn = on
+      storage.wakeWord = word.trim()
+      WakeWordService.sync(context)
     }
 
     AsyncFunction("startCall") { title: String, promise: Promise ->

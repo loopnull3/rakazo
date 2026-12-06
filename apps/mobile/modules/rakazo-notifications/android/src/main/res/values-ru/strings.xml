@@ -16,4 +16,8 @@
   <string name="rakazo_attention_failed">У %1$s возникла проблема</string>
   <string name="rakazo_attention_takeover">%1$s требует вашего присутствия</string>
   <string name="rakazo_attention_input">%1$s ждёт вашего ответа</string>
+  <string name="rakazo_wake_channel">Слово активации</string>
+  <string name="rakazo_wake_listening">Слушаю «%1$s»</string>
+  <string name="rakazo_wake_preparing">Загрузка модели речи по Wi-Fi</string>
+  <string name="rakazo_wake_turn_off">Выключить</string>
 </resources>

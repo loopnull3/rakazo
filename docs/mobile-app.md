@@ -99,6 +99,24 @@ other phones, the phone's own recognizer listens. One utterance can last up to 1
 detection ends it after a short pause. If the NPU refuses the model, the app falls back to the
 phone's recognizer until it is updated or reinstalled.
 
+## Wake word
+
+On Android, an app built with the speech engine above can listen for a word you choose and pass
+what you say after it to the bot whose chat you opened last. Turn on **Listen for the wake word**
+in **Settings → General → Wake word**, then type the word.
+
+- Say the word, then your request in the same breath: "Rakazo, text Mom that I'll be late". Or say
+  the word alone, wait for the tone, and say the request.
+- The reply is read aloud as the bot writes it. Saying the word again stops it and starts a new
+  request. When the bot asks a question, answer within a few seconds without the word.
+- Approvals and cards that need the full app ask you to open the phone.
+
+Speech is recognized on the phone; only the request after the word reaches your server. Snapdragon
+phones that run the NPU model use it. Other phones, such as Exynos Galaxy phones, download the
+SenseVoice model for the CPU (about 160 MB) on Wi-Fi the first time. A notification shows while the
+phone listens, with **Turn off**. Listening pauses while the cover assistant or a call uses the
+microphone, and starts again whenever the app comes to the front.
+
 ## Shortcuts and Siri
 
 On iPhone, Rakazo adds actions to Shortcuts, Siri and the Action button:

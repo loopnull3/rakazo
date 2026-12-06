@@ -35,4 +35,8 @@
   <string name="rakazo_cover_no_speech">This phone has no speech recognition.</string>
   <string name="rakazo_cover_didnt_catch">Didn’t catch that. Try again.</string>
   <string name="rakazo_cover_failed">Couldn’t reach your server.</string>
+  <string name="rakazo_wake_channel">Wake word</string>
+  <string name="rakazo_wake_listening">Listening for “%1$s”</string>
+  <string name="rakazo_wake_preparing">Getting the speech model over Wi-Fi</string>
+  <string name="rakazo_wake_turn_off">Turn off</string>
 </resources>

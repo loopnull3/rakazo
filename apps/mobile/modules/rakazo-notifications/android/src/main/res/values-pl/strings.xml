@@ -16,4 +16,8 @@
   <string name="rakazo_attention_failed">Problem podczas pracy: %1$s</string>
   <string name="rakazo_attention_takeover">%1$s potrzebuje Twojej pomocy na ekranie</string>
   <string name="rakazo_attention_input">%1$s potrzebuje Twojej odpowiedzi</string>
+  <string name="rakazo_wake_channel">Słowo aktywujące</string>
+  <string name="rakazo_wake_listening">Nasłuchuje „%1$s”</string>
+  <string name="rakazo_wake_preparing">Pobieranie modelu mowy przez Wi-Fi</string>
+  <string name="rakazo_wake_turn_off">Wyłącz</string>
 </resources>

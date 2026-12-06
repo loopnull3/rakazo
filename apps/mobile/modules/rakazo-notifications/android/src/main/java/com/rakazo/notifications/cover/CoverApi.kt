@@ -178,6 +178,13 @@ internal fun parseCoverEvent(data: String): CoverEvent? {
 }
 
 /** The reply a run is writing, as far as it has streamed. */
+/** Events after which a copy of the chat is out of date. */
+internal val COVER_CHANGES = setOf(
+  "thread.message.created", "thread.message.updated", "thread.cleared", "thread.ask",
+  "run.waiting_input", "run.completed", "run.failed", "run.cancelled",
+  "computer.takeover.requested",
+)
+
 internal data class CoverDraft(val runId: String, val text: String)
 
 /**

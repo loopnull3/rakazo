@@ -16,4 +16,8 @@
   <string name="rakazo_attention_failed">%1$s נתקל בבעיה</string>
   <string name="rakazo_attention_takeover">%1$s צריך אותך מול המסך</string>
   <string name="rakazo_attention_input">%1$s צריך את התגובה שלך</string>
+  <string name="rakazo_wake_channel">מילת הפעלה</string>
+  <string name="rakazo_wake_listening">מאזין ל„%1$s”</string>
+  <string name="rakazo_wake_preparing">מוריד את מודל הדיבור ב-Wi-Fi</string>
+  <string name="rakazo_wake_turn_off">כיבוי</string>
 </resources>

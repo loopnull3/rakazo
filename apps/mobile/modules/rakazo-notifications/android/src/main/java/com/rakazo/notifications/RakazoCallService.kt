@@ -13,6 +13,7 @@ import android.content.pm.ServiceInfo
 import android.os.Build
 import android.os.IBinder
 import android.os.PowerManager
+import com.rakazo.notifications.wake.WakeWordService
 
 /**
  * Keeps a voice call alive with a microphone foreground service. The app's call
@@ -41,6 +42,7 @@ class RakazoCallService : Service() {
       return START_NOT_STICKY
     }
     acquireWakeLock()
+    WakeWordService.hold(WakeWordService.HOLD_CALL, held = true)
     // Starting the service only queues this call, so the caller learns about
     // success here, once the notification is up and the wake lock is held.
     report(started = wakeLock?.isHeld == true)
@@ -50,6 +52,7 @@ class RakazoCallService : Service() {
   override fun onBind(intent: Intent?): IBinder? = null
 
   override fun onDestroy() {
+    WakeWordService.hold(WakeWordService.HOLD_CALL, held = false)
     wakeLock?.let { if (it.isHeld) it.release() }
     wakeLock = null
     stopForeground(STOP_FOREGROUND_REMOVE)

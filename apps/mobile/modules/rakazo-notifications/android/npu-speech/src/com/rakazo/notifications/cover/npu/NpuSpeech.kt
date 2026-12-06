@@ -10,11 +10,7 @@ import android.os.Handler
 import android.os.Looper
 import android.os.SystemClock
 import android.util.Log
-import com.k2fsa.sherpa.onnx.OfflineModelConfig
 import com.k2fsa.sherpa.onnx.OfflineRecognizer
-import com.k2fsa.sherpa.onnx.OfflineRecognizerConfig
-import com.k2fsa.sherpa.onnx.OfflineSenseVoiceModelConfig
-import com.k2fsa.sherpa.onnx.QnnConfig
 import com.k2fsa.sherpa.onnx.SileroVadModelConfig
 import com.k2fsa.sherpa.onnx.Vad
 import com.k2fsa.sherpa.onnx.VadModelConfig
@@ -108,27 +104,7 @@ internal class NpuSpeech(
   }
 
   private fun load(language: String) {
-    val loaded = runCatching {
-      OfflineRecognizer.prependAdspLibraryPath(model.skeletonDir())
-      model.loading()
-      OfflineRecognizer(
-        config = OfflineRecognizerConfig(
-          modelConfig = OfflineModelConfig(
-            provider = "qnn",
-            tokens = model.tokens.path,
-            senseVoice = OfflineSenseVoiceModelConfig(
-              language = language,
-              qnnConfig = QnnConfig(
-                backendLib = "libQnnHtp.so",
-                systemLib = "libQnnSystem.so",
-                contextBinary = model.contextBinary.path,
-              ),
-            ),
-          ),
-        ),
-      )
-    }.onFailure { Log.w(TAG, "The NPU could not load the speech model", it) }.getOrNull()
-    model.loaded(ok = loaded != null)
+    val loaded = model.recognizer(language)
     recognizer = loaded
     if (loaded == null) main.post { failed = true }
   }

@@ -1588,6 +1588,10 @@ msgstr "봇에게 전화하려면 마이크 접근을 허용하세요."
 msgid "Allow microphone access to dictate."
 msgstr "받아쓰기를 하려면 마이크 접근을 허용하세요."
 
+#: apps/mobile/components/settings/wake-word-settings.tsx
+msgid "Allow microphone access to use a wake word."
+msgstr "호출어를 쓰려면 마이크 접근을 허용하세요."
+
 #: apps/mobile/lib/cards/ask-action-label.ts
 #: apps/web/src/components/messages/AskCard.tsx
 msgid "Allow once"
@@ -7637,6 +7641,10 @@ msgstr "{linkedApp}에 연결됨"
 msgid "List view"
 msgstr "목록 보기"
 
+#: apps/mobile/components/settings/wake-word-settings.tsx
+msgid "Listen for the wake word"
+msgstr "호출어 듣기"
+
 #: apps/web/src/components/call/CallCard.tsx
 msgid "Listening"
 msgstr "듣는 중"
@@ -11442,6 +11450,10 @@ msgstr "저장 중..."
 msgid "Saving…"
 msgstr "저장 중…"
 
+#: apps/mobile/components/settings/wake-word-settings.tsx
+msgid "Say it, then your request, to ask the bot you opened last. Speech is recognized on this phone."
+msgstr "호출어 다음에 요청을 말하면 마지막으로 연 봇에게 물어봐요. 음성은 이 휴대폰에서 인식돼요."
+
 #: apps/web/src/lib/calls/call-session.ts
 msgid "Say yes or no, or answer in a sentence."
 msgstr "예 또는 아니요로 답하거나 문장으로 답해 주세요."
@@ -14317,6 +14329,10 @@ msgstr "기다리는 중…"
 #: apps/web/src/pages/shell/computers/computer-panel.tsx
 msgid "Wake"
 msgstr "깨우기"
+
+#: apps/mobile/components/settings/wake-word-settings.tsx
+msgid "Wake word"
+msgstr "호출어"
 
 #: apps/mobile/app/(settings)/_layout.tsx
 #: apps/mobile/app/(settings)/account.tsx

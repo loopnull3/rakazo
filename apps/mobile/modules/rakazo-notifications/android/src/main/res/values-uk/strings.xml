@@ -16,4 +16,8 @@
   <string name="rakazo_attention_failed">%1$s не впорався</string>
   <string name="rakazo_attention_takeover">%1$s потребує вас на екрані</string>
   <string name="rakazo_attention_input">%1$s чекає на вашу відповідь</string>
+  <string name="rakazo_wake_channel">Слово активації</string>
+  <string name="rakazo_wake_listening">Слухаю «%1$s»</string>
+  <string name="rakazo_wake_preparing">Завантаження мовної моделі через Wi-Fi</string>
+  <string name="rakazo_wake_turn_off">Вимкнути</string>
 </resources>

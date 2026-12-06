@@ -16,4 +16,8 @@
   <string name="rakazo_attention_failed">%1$s 遇到问题</string>
   <string name="rakazo_attention_takeover">%1$s 需要你查看屏幕</string>
   <string name="rakazo_attention_input">%1$s 需要你的输入</string>
+  <string name="rakazo_wake_channel">唤醒词</string>
+  <string name="rakazo_wake_listening">正在聆听“%1$s”</string>
+  <string name="rakazo_wake_preparing">正在通过 Wi-Fi 下载语音模型</string>
+  <string name="rakazo_wake_turn_off">关闭</string>
 </resources>

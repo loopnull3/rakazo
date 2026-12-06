@@ -1588,6 +1588,10 @@ msgstr "Allow microphone access to call a bot."
 msgid "Allow microphone access to dictate."
 msgstr "Allow microphone access to dictate."
 
+#: apps/mobile/components/settings/wake-word-settings.tsx
+msgid "Allow microphone access to use a wake word."
+msgstr "Allow microphone access to use a wake word."
+
 #: apps/mobile/lib/cards/ask-action-label.ts
 #: apps/web/src/components/messages/AskCard.tsx
 msgid "Allow once"
@@ -7637,6 +7641,10 @@ msgstr "Linked to {linkedApp}"
 msgid "List view"
 msgstr "List view"
 
+#: apps/mobile/components/settings/wake-word-settings.tsx
+msgid "Listen for the wake word"
+msgstr "Listen for the wake word"
+
 #: apps/web/src/components/call/CallCard.tsx
 msgid "Listening"
 msgstr "Listening"
@@ -11442,6 +11450,10 @@ msgstr "Saving..."
 msgid "Saving…"
 msgstr "Saving…"
 
+#: apps/mobile/components/settings/wake-word-settings.tsx
+msgid "Say it, then your request, to ask the bot you opened last. Speech is recognized on this phone."
+msgstr "Say it, then your request, to ask the bot you opened last. Speech is recognized on this phone."
+
 #: apps/web/src/lib/calls/call-session.ts
 msgid "Say yes or no, or answer in a sentence."
 msgstr "Say yes or no, or answer in a sentence."
@@ -14317,6 +14329,10 @@ msgstr "Waiting…"
 #: apps/web/src/pages/shell/computers/computer-panel.tsx
 msgid "Wake"
 msgstr "Wake"
+
+#: apps/mobile/components/settings/wake-word-settings.tsx
+msgid "Wake word"
+msgstr "Wake word"
 
 #: apps/mobile/app/(settings)/_layout.tsx
 #: apps/mobile/app/(settings)/account.tsx

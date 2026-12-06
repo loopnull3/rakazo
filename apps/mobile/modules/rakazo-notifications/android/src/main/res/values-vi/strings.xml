@@ -16,4 +16,8 @@
   <string name="rakazo_attention_failed">%1$s gặp sự cố</string>
   <string name="rakazo_attention_takeover">%1$s cần bạn trên màn hình</string>
   <string name="rakazo_attention_input">%1$s cần bạn trả lời</string>
+  <string name="rakazo_wake_channel">Từ đánh thức</string>
+  <string name="rakazo_wake_listening">Đang nghe “%1$s”</string>
+  <string name="rakazo_wake_preparing">Đang tải mô hình giọng nói qua Wi-Fi</string>
+  <string name="rakazo_wake_turn_off">Tắt</string>
 </resources>

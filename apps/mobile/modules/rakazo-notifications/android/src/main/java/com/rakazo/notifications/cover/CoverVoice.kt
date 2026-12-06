@@ -45,6 +45,9 @@ internal class CoverVoice(context: Context, private val languageTag: String) {
     }
   }
 
+  /** True while a reply is being read; safe to ask from any thread. */
+  val speaking: Boolean get() = tts.isSpeaking
+
   fun stop() {
     waiting.clear()
     if (ready) tts.stop()

@@ -53,7 +53,12 @@ type NativeNotifications = {
   openPromotedSettings(): Promise<void>;
   /** Missing on native builds that predate the check. */
   hasPromotedSettings?: () => boolean;
+  /** Missing on native builds that predate the wake word. */
+  getWakeWord?(): Promise<WakeWordSettings & { available: boolean }>;
+  setWakeWord?(on: boolean, word: string): Promise<void>;
 };
+
+export type WakeWordSettings = { on: boolean; word: string };
 
 const nativeNotifications =
   Platform.OS === "android"
@@ -259,4 +264,14 @@ export function hasLiveUpdateSettings(): boolean {
 
 export async function openPromotedNotificationSettings(): Promise<void> {
   await nativeNotifications?.openPromotedSettings();
+}
+
+/** Null where this build or phone cannot listen for a wake word. */
+export async function getWakeWord(): Promise<WakeWordSettings | null> {
+  const native = await nativeNotifications?.getWakeWord?.();
+  return native?.available ? { on: native.on, word: native.word } : null;
+}
+
+export async function setWakeWord(settings: WakeWordSettings): Promise<void> {
+  await nativeNotifications?.setWakeWord?.(settings.on, settings.word);
 }

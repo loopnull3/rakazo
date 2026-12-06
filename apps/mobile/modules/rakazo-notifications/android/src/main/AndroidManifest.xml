@@ -38,6 +38,10 @@
       android:name=".RakazoCallService"
       android:exported="false"
       android:foregroundServiceType="microphone" />
+    <service
+      android:name=".wake.WakeWordService"
+      android:exported="false"
+      android:foregroundServiceType="microphone" />
     <activity
       android:name=".cover.CoverAssistantActivity"
       android:exported="false"

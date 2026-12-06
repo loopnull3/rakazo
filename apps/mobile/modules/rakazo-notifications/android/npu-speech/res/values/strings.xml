@@ -1,4 +1,4 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-  <string name="rakazo_npu_speech_model">Cover screen speech model</string>
+  <string name="rakazo_npu_speech_model">Speech recognition model</string>
 </resources>

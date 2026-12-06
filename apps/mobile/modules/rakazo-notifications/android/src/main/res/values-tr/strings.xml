@@ -16,4 +16,8 @@
   <string name="rakazo_attention_failed">%1$s bir sorunla karşılaştı</string>
   <string name="rakazo_attention_takeover">%1$s ekranda sana ihtiyaç duyuyor</string>
   <string name="rakazo_attention_input">%1$s yanıtını bekliyor</string>
+  <string name="rakazo_wake_channel">Uyandırma kelimesi</string>
+  <string name="rakazo_wake_listening">“%1$s” dinleniyor</string>
+  <string name="rakazo_wake_preparing">Konuşma modeli Wi-Fi ile indiriliyor</string>
+  <string name="rakazo_wake_turn_off">Kapat</string>
 </resources>

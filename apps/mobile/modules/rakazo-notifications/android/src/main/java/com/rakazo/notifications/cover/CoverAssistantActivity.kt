@@ -27,6 +27,7 @@ import android.widget.TextView
 import com.rakazo.notifications.NotificationStorage
 import com.rakazo.notifications.R
 import com.rakazo.notifications.localizedContext
+import com.rakazo.notifications.wake.WakeWordService
 import java.util.Locale
 import java.util.concurrent.ExecutorService
 import java.util.concurrent.Executors
@@ -96,10 +97,16 @@ class CoverAssistantActivity : Activity(), CoverSpeech.Listener {
     handle(intent)
   }
 
+  override fun onStart() {
+    super.onStart()
+    WakeWordService.hold(WakeWordService.HOLD_COVER, held = true)
+  }
+
   override fun onStop() {
     // The microphone stays off whenever the screen is not in front of the person.
     if (listening) stopListening(cancel = true)
     voice?.stop()
+    WakeWordService.hold(WakeWordService.HOLD_COVER, held = false)
     super.onStop()
   }
 
@@ -325,7 +332,7 @@ class CoverAssistantActivity : Activity(), CoverSpeech.Listener {
         try {
           var changed = false
           cursor = client.follow(botId, cursor, STREAM_WAIT_MS) { event ->
-            changed = event.type in CHANGES
+            changed = event.type in COVER_CHANGES
             val written = writing.next(event)
             val words = reading?.next(event, written).orEmpty()
             if (words.isNotBlank()) ui { if (state.botId == botId) say(words) }
@@ -559,11 +566,5 @@ class CoverAssistantActivity : Activity(), CoverSpeech.Listener {
     val MUTED_COLOR = Color.rgb(160, 160, 160)
     val DENY_COLOR = Color.rgb(58, 58, 60)
     val LISTENING_COLOR = Color.rgb(255, 69, 58)
-    /** Events after which the cover's copy of the chat is out of date. */
-    val CHANGES = setOf(
-      "thread.message.created", "thread.message.updated", "thread.cleared", "thread.ask",
-      "run.waiting_input", "run.completed", "run.failed", "run.cancelled",
-      "computer.takeover.requested",
-    )
   }
 }

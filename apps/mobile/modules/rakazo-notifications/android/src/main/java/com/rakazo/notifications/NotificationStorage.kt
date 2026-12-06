@@ -62,6 +62,20 @@ internal class NotificationStorage(context: Context) {
     get() = preferences.getString(LOCALE, "").orEmpty()
     set(value) = commit { putString(LOCALE, value) }
 
+  /** Whether the phone listens for [wakeWord] in the background. */
+  var wakeWordOn: Boolean
+    get() = preferences.getBoolean(WAKE_WORD_ON, false)
+    set(value) = commit { putBoolean(WAKE_WORD_ON, value) }
+
+  var wakeWord: String
+    get() = preferences.getString(WAKE_WORD, "").orEmpty()
+    set(value) = commit { putString(WAKE_WORD, value) }
+
+  /** The bot whose chat the app opened last, which the wake word talks to. */
+  var lastBotId: String
+    get() = preferences.getString(LAST_BOT, "").orEmpty()
+    set(value) = commit { putString(LAST_BOT, value) }
+
   var token: String
     get() = readSecret(TOKEN)
     set(value) = writeSecret(TOKEN, value)
@@ -125,6 +139,9 @@ internal class NotificationStorage(context: Context) {
     const val ENDPOINT = "endpoint"
     const val SPACE_ID = "space_id"
     const val LOCALE = "locale"
+    const val WAKE_WORD_ON = "wake_word_on"
+    const val WAKE_WORD = "wake_word"
+    const val LAST_BOT = "last_bot"
     const val TOKEN = "token"
     const val HEADERS = "server_headers"
     const val KEY_ALIAS = "rakazo.notifications.session"

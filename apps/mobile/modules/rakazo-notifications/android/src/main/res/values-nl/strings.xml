@@ -16,4 +16,8 @@
   <string name="rakazo_attention_failed">%1$s is een probleem tegengekomen</string>
   <string name="rakazo_attention_takeover">%1$s heeft je op het scherm nodig</string>
   <string name="rakazo_attention_input">%1$s heeft je invoer nodig</string>
+  <string name="rakazo_wake_channel">Activeringswoord</string>
+  <string name="rakazo_wake_listening">Luistert naar ‘%1$s’</string>
+  <string name="rakazo_wake_preparing">Spraakmodel wordt via wifi gedownload</string>
+  <string name="rakazo_wake_turn_off">Uitzetten</string>
 </resources>

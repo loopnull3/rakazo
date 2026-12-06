@@ -16,4 +16,8 @@
   <string name="rakazo_attention_failed">%1$sで問題が発生しました</string>
   <string name="rakazo_attention_takeover">%1$sが画面での操作を求めています</string>
   <string name="rakazo_attention_input">%1$sが入力を待っています</string>
+  <string name="rakazo_wake_channel">ウェイクワード</string>
+  <string name="rakazo_wake_listening">「%1$s」を待機中</string>
+  <string name="rakazo_wake_preparing">Wi-Fi で音声モデルをダウンロード中</string>
+  <string name="rakazo_wake_turn_off">オフにする</string>
 </resources>
