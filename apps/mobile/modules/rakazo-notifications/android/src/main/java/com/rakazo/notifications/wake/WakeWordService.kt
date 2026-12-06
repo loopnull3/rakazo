@@ -94,28 +94,40 @@ class WakeWordService : Service() {
 
   private fun listenLoop() {
     while (running) {
-      if (holds.isNotEmpty()) {
+      try {
+        listenOnce()
+      } catch (error: Throwable) {
+        // A recognizer that cannot load or a microphone taken away must not end the app.
+        Log.w(TAG, "Stopped listening for a while", error)
         ears?.close()
         ears = null
-        synchronized(lock) {
-          while (running && holds.isNotEmpty()) lock.wait()
-        }
-        continue
+        pause(MIC_RETRY_MS)
       }
-      val current = ears ?: WakeEars.create(this, languageTag())?.also {
-        ears = it
-        main.post { if (running) runCatching { startForegroundCompat(ready = true) } }
-      }
-      if (current == null) {
-        // The speech model is on its way over Wi-Fi; each try moves the download along.
-        pause(MODEL_RETRY_MS)
-        continue
-      }
-      // Another app or a phone call can hold the microphone for a while.
-      if (!current.listen(::listening, ::muted, ::heard)) pause(MIC_RETRY_MS)
     }
     ears?.close()
     ears = null
+  }
+
+  private fun listenOnce() {
+    if (holds.isNotEmpty()) {
+      ears?.close()
+      ears = null
+      synchronized(lock) {
+        while (running && holds.isNotEmpty()) lock.wait()
+      }
+      return
+    }
+    val current = ears ?: WakeEars.create(this, languageTag())?.also {
+      ears = it
+      main.post { if (running) runCatching { startForegroundCompat(ready = true) } }
+    }
+    if (current == null) {
+      // The speech model is on its way over Wi-Fi; each try moves the download along.
+      pause(MODEL_RETRY_MS)
+      return
+    }
+    // Another app or a phone call can hold the microphone for a while.
+    if (!current.listen(::listening, ::muted, ::heard)) pause(MIC_RETRY_MS)
   }
 
   /** Waits [ms], unless the service stops or a hold changes first. */
@@ -157,7 +169,7 @@ class WakeWordService : Service() {
       return
     }
     val mine = turn.get()
-    asker.execute { ask(request, mine) }
+    if (running) asker.execute { ask(request, mine) }
   }
 
   private fun chime() {
